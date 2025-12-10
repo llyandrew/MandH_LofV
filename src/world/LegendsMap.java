@@ -65,7 +65,7 @@ public class LegendsMap {
         String R = OutputHelper.RESET;
         String O = OutputHelper.ORANGE;
         
-        System.out.println(O + "╔═══════════════════════════════════╗" + R);
+        System.out.println(O + "╔═════════════════════════════════════════╗" + R);
         
         for (int r = 0; r < size; r++) {
             System.out.print(O + "║ " + R);
@@ -76,38 +76,45 @@ public class LegendsMap {
             System.out.println(O + "║" + R);
         }
         
-        System.out.println(O + "╚═══════════════════════════════════╝" + R);
+        System.out.println(O + "╚═════════════════════════════════════════╝" + R);
         
         // Legend
-        System.out.println("H#: Hero | M#: Monster | X: Wall | N: Nexus | O: Obstacle | B: Bush | C: Cave | K: Koulou");
+        System.out.println(
+            OutputHelper.BLUE    + "H#: Hero" + R + " | " +
+            OutputHelper.RED     + "M#: Monster" + R + " | " +
+            "X: Wall" + " | " + // Wall has no color in getCellString
+            OutputHelper.YELLOW  + "N: Nexus" + R + " | " +
+            OutputHelper.GREEN   + "O: Obstacle" + R + " | " +
+            OutputHelper.GREEN   + "B: Bush" + R + " | " +
+            OutputHelper.WHITE   + "C: Cave" + R + " | " +
+            OutputHelper.MAGENTA + "K: Koulou" + R
+        );
     }
 
     private String getCellString(int r, int c) {
-        // Priority: Hero > Monster > Tile
-        // Or Side-by-Side? The cell is small. "H1", "M2".
-        // Let's use colors.
-        
-        String content = "   "; // 3 chars
+        // All cells should be visually 4 characters wide: " XXX" or " ABC"
+        // The display loop adds a space " " after each cell
         
         Hero h = heroGrid[r][c];
         Monster m = monsterGrid[r][c];
         Tile t = grid[r][c];
         
         if (h != null) {
-            return OutputHelper.GREEN + h.getName().substring(0, 2) + OutputHelper.RESET + " "; 
-            // Better: H1, H2.. but we don't know index here easily.
-            // Using first 2 chars of name or H+first char.
+            String name = h.getName();
+            if (name.length() > 3) name = name.substring(0, 3);
+            while (name.length() < 3) name += " ";
+            return OutputHelper.BLUE + " " + name + OutputHelper.RESET; 
         }
         if (m != null) {
-            return OutputHelper.RED + "M-" + m.getName().substring(0, 1) + OutputHelper.RESET + " ";
+            String n = m.getName().substring(0, 1);
+            return OutputHelper.RED + " M-" + n + OutputHelper.RESET;
         }
          
-        // If no unit, show tile
         if (t instanceof InaccessibleTile) return " X-X"; // Wall
         if (t instanceof NexusTile) return OutputHelper.YELLOW + " N-N" + OutputHelper.RESET;
         if (t instanceof BushTile) return OutputHelper.GREEN + " B-B" + OutputHelper.RESET;
         if (t instanceof CaveTile) return OutputHelper.WHITE + " C-C" + OutputHelper.RESET;
-        if (t instanceof KoulouTile) return OutputHelper.RED + " K-K" + OutputHelper.RESET;
+        if (t instanceof KoulouTile) return OutputHelper.MAGENTA + " K-K" + OutputHelper.RESET; // Purple
         if (t instanceof ObstacleTile) return OutputHelper.GREEN + " O-O" + OutputHelper.RESET;
         
         return " .-."; // Plain
